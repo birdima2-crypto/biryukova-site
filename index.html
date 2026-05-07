@@ -860,16 +860,14 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     }
   } catch(err){ console.warn('EmailJS:', err) }
 
-  /* Telegram */
+  /* Telegram via proxy */
   try {
-    if(TG_TOKEN !== 'YOUR_BOT_TOKEN'){
-      const text = `🔔 Новая заявка!\n\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n📋 Услуга: ${service}\n📹 Формат: ${format}${message ? '\n💬 Запрос: ' + message : ''}`;
-      const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ chat_id: TG_CHAT_ID, text, parse_mode: 'HTML' })
-      });
-      if(r.ok) tgSent = true;
-    }
+    const text = `🔔 Новая заявка!\n\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n📋 Услуга: ${service}\n📹 Формат: ${format}${message ? '\n💬 Запрос: ' + message : ''}`;
+    const r = await fetch('https://tg-proxy.birdima2.workers.dev', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text })
+    });
+    if(r.ok) tgSent = true;
   } catch(err){ console.warn('Telegram:', err) }
 
   btn.disabled = false;
