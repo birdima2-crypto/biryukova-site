@@ -32,10 +32,15 @@ mkdir -p "$WEBROOT"
 cp "$SCRIPT_DIR/../index.html" "$WEBROOT/index.html"
 chown -R www-data:www-data "$WEBROOT"
 chmod 755 "$WEBROOT"
+chmod 644 "$WEBROOT/index.html"
 
 echo "=== Step 3: Configure Nginx virtual host ==="
-cp "$SCRIPT_DIR/nginx-victoriapsu.conf" "$NGINX_CONF"
-ln -sf "$NGINX_CONF" "/etc/nginx/sites-enabled/$DOMAIN"
+if [[ ! -f "$NGINX_CONF" ]]; then
+  cp "$SCRIPT_DIR/nginx-victoriapsu.conf" "$NGINX_CONF"
+  ln -sf "$NGINX_CONF" "/etc/nginx/sites-enabled/$DOMAIN"
+else
+  echo "Nginx config already exists — skipping to preserve certbot changes."
+fi
 
 # Disable default site if it's still enabled
 rm -f /etc/nginx/sites-enabled/default

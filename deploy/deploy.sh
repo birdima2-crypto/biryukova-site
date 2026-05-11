@@ -13,4 +13,5 @@ fi
 
 echo "Deploying index.html to $VPS..."
 scp "$SCRIPT_DIR/../index.html" "root@$VPS:$WEBROOT/index.html"
+ssh "root@$VPS" "chown www-data:www-data $WEBROOT/index.html"
 echo "Done. https://$DOMAIN"
