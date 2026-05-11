@@ -1,12 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Usage: Run as root on the VPS after DNS A-records for victoriapsu.ru
+#        point to this server. Safe to re-run.
+
+trap 'echo "ERROR: setup failed at line $LINENO" >&2' ERR
+
 DOMAIN="victoriapsu.ru"
 WWW_DOMAIN="www.victoriapsu.ru"
 EMAIL="birdima2@gmail.com"
 WEBROOT="/var/www/$DOMAIN"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NGINX_CONF="/etc/nginx/sites-available/$DOMAIN"
+
+# Validate required files exist
+if [[ ! -f "$SCRIPT_DIR/../index.html" ]]; then
+  echo "ERROR: index.html not found at $SCRIPT_DIR/../index.html" >&2
+  exit 1
+fi
+if [[ ! -f "$SCRIPT_DIR/nginx-victoriapsu.conf" ]]; then
+  echo "ERROR: nginx-victoriapsu.conf not found at $SCRIPT_DIR/nginx-victoriapsu.conf" >&2
+  exit 1
+fi
 
 echo "=== Step 1: Install Nginx ==="
 apt-get update -q
@@ -33,12 +48,16 @@ echo "=== Step 4: Install certbot ==="
 apt-get install -y certbot python3-certbot-nginx
 
 echo "=== Step 5: Obtain SSL certificate ==="
-certbot --nginx \
-  -d "$DOMAIN" \
-  -d "$WWW_DOMAIN" \
-  --non-interactive \
-  --agree-tos \
-  -m "$EMAIL"
+if certbot certificates 2>/dev/null | grep -q "Domains:.*$DOMAIN"; then
+  echo "Certificate already exists for $DOMAIN — skipping."
+else
+  certbot --nginx \
+    -d "$DOMAIN" \
+    -d "$WWW_DOMAIN" \
+    --non-interactive \
+    --agree-tos \
+    -m "$EMAIL"
+fi
 
 echo ""
 echo "=== Done ==="
