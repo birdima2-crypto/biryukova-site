@@ -21,6 +21,7 @@ FILES=(
   og-image.jpg
   viktoria-biryukova.jpg
   "$INDEXNOW_KEY.txt"
+  BingSiteAuth.xml
 )
 
 cd "$SITE_DIR"
