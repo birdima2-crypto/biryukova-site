@@ -63,6 +63,41 @@ ARTICLE_CSS = """
 @media (max-width:520px){.note{padding:18px}.link-list a{padding:14px 16px}}
 """
 
+YM_ID = 114778153
+CHANNEL_URL = "https://t.me/victoria_psyyy"
+
+METRIKA_HEAD = f"""<!-- Yandex.Metrika counter (вебвизор выключен; цели: lead_form, click_phone, click_telegram) -->
+<script type="text/javascript">
+    window.YM_ID = {YM_ID};
+    (function(m,e,t,r,i,k,a){{
+        m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {{if (document.scripts[j].src === r) {{ return; }}}}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    }})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id={YM_ID}', 'ym');
+    ym({YM_ID}, 'init', {{ssr:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true}});
+</script>
+<!-- /Yandex.Metrika counter -->"""
+
+METRIKA_NOSCRIPT = f'<noscript><div><img src="https://mc.yandex.ru/watch/{YM_ID}" style="position:absolute; left:-9999px;" alt="" /></div></noscript>'
+
+# То же, что на главной: первый заход за 30 дней (для строки «Источник» в заявке) и цели кликов.
+PAGE_JS = """(function(){
+  var n=document.getElementById('nav');function f(){n.classList.toggle('scrolled',window.scrollY>8)}f();window.addEventListener('scroll',f,{passive:true});
+  function track(g){try{if(window.ym&&window.YM_ID)ym(window.YM_ID,'reachGoal',g)}catch(e){}}
+  try{
+    var KEY='vp_first_touch',now=Date.now(),old=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!(old&&now-old.t<30*864e5)){
+      var u=new URL(location.href),ref=document.referrer,host=ref?new URL(ref).hostname.replace(/^www\\./,''):'';
+      localStorage.setItem(KEY,JSON.stringify({t:now,ref:host&&host!==location.hostname?host:'',
+        utm:['utm_source','utm_medium','utm_campaign'].map(function(k){return u.searchParams.get(k)}).filter(Boolean).join(' / '),
+        page:u.pathname}));
+    }
+  }catch(e){}
+  document.querySelectorAll('a[href^="tel:"]').forEach(function(a){a.addEventListener('click',function(){track('click_phone')})});
+  document.querySelectorAll('a[href*="t.me/"]').forEach(function(a){a.addEventListener('click',function(){track('click_telegram')})});
+})();"""
+
 SPRITE = """<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -144,11 +179,13 @@ def head(title, description, canonical, css_href, ld, og_type="article"):
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=2)}
 </script>
+{METRIKA_HEAD}
 </head>"""
 
 
 def header():
     return """<body>
+""" + METRIKA_NOSCRIPT + """
 <a class="skip" href="#main">Перейти к содержанию</a>
 """ + SPRITE + """
 <header class="nav" id="nav">
@@ -180,6 +217,7 @@ def footer():
         <a href="/voprosy/">Вопросы</a>
         <a href="/#booking">Запись</a>
         <a href="https://t.me/victoria_psyy" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://t.me/victoria_psyyy" target="_blank" rel="noopener">Канал «Дело не в этом»</a>
         <a href="tel:+79067277691">+7 906 727-76-91</a>
       </nav>
     </div>
@@ -190,7 +228,7 @@ def footer():
   </div>
 </footer>
 <script>
-(function(){var n=document.getElementById('nav');function f(){n.classList.toggle('scrolled',window.scrollY>8)}f();window.addEventListener('scroll',f,{passive:true});})();
+""" + PAGE_JS + """
 </script>
 </body>
 </html>
@@ -262,7 +300,8 @@ def cta():
 
 def person_node():
     return {"@type": "Person", "@id": PERSON_ID, "name": "Виктория Бирюкова",
-            "jobTitle": "Психолог-консультант, семейный психолог", "url": SITE + "/"}
+            "jobTitle": "Психолог-консультант, семейный психолог", "url": SITE + "/",
+            "sameAs": ["https://t.me/victoria_psyy", CHANNEL_URL]}
 
 
 def faq_node(url, faq):

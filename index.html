@@ -61,7 +61,7 @@
       "url": "https://victoriapsu.ru/",
       "image": "https://victoriapsu.ru/viktoria-biryukova.jpg",
       "telephone": "+7 906 727-76-91",
-      "sameAs": ["https://t.me/victoria_psyy"],
+      "sameAs": ["https://t.me/victoria_psyy", "https://t.me/victoria_psyyy"],
       "alumniOf": [
         {"@type": "CollegeOrUniversity", "name": "МГИМО"},
         {"@type": "EducationalOrganization", "name": "Московский институт психологии"}
@@ -85,7 +85,7 @@
       "currenciesAccepted": "RUB",
       "founder": {"@id": "https://victoriapsu.ru/#person"},
       "employee": {"@id": "https://victoriapsu.ru/#person"},
-      "sameAs": ["https://t.me/victoria_psyy"],
+      "sameAs": ["https://t.me/victoria_psyy", "https://t.me/victoria_psyyy"],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "name": "Форматы работы",
@@ -528,8 +528,21 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
   .js .reveal{opacity:1;transform:none}
 }
 </style>
+<!-- Yandex.Metrika counter (вебвизор выключен; цели: lead_form, click_phone, click_telegram) -->
+<script type="text/javascript">
+    window.YM_ID = 114778153;
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114778153', 'ym');
+    ym(114778153, 'init', {ssr:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
+<noscript><div><img src="https://mc.yandex.ru/watch/114778153" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <a class="skip" href="#main">Перейти к содержанию</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -819,6 +832,7 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
         <a href="/voprosy/">Вопросы</a>
         <a href="#booking">Запись</a>
         <a href="https://t.me/victoria_psyy" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://t.me/victoria_psyyy" target="_blank" rel="noopener">Канал «Дело не в этом»</a>
         <a href="tel:+79067277691">+7 906 727-76-91</a>
       </nav>
     </div>
@@ -844,6 +858,7 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
     <p>Настоящая Политика определяет порядок обработки персональных данных пользователей сайта. Обработка данных осуществляется в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».</p>
     <h3>2. Какие данные собираются</h3>
     <p>При заполнении формы записи на консультацию собираются: имя, номер телефона, текст обращения.</p>
+    <p>Для статистики посещаемости сайт использует сервис веб-аналитики Яндекс Метрика (ООО «Яндекс»). Он получает технические данные о посещении: файлы cookie, IP-адрес, сведения о браузере и устройстве, источник перехода и просмотренные страницы. Запись действий посетителей на страницах (вебвизор) отключена. Отказаться от сбора можно, отключив cookie в браузере.</p>
     <h3>3. Цели обработки</h3>
     <ul>
       <li>Связь с клиентом для подтверждения записи</li>
@@ -955,13 +970,20 @@ document.getElementById('bookingForm').addEventListener('submit', async function
 
   let sent = false;
   try {
-    const text = `🔔 Новая заявка\n\n👤 Имя: ${name}\n📞 Телефон: ${tel}\n📋 Услуга: ${service}\n📹 Формат: ${format}${message ? '\n💬 Запрос: ' + message : ''}`;
+    // Воркер шлёт в Telegram с parse_mode=HTML: без экранирования «&», «<», «>» Telegram отклоняет сообщение.
+    const e = escHtml;
+    const src = leadSource();
+    const text = `🔔 Новая заявка\n\n👤 Имя: ${e(name)}\n📞 Телефон: ${e(tel)}\n📋 Услуга: ${e(service)}\n📹 Формат: ${e(format)}${message ? '\n💬 Запрос: ' + e(message) : ''}${src ? '\n\n🧭 Источник: ' + e(src) : ''}`;
     const r = await fetch('https://tg-proxy.birdima2.workers.dev', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ text })
     });
-    sent = r.ok;
+    // Воркер всегда отвечает 200 — смотрим ответ самого Telegram.
+    const data = await r.json().catch(() => null);
+    sent = r.ok && !!data && data.ok === true;
+    if (!sent) console.warn('Telegram:', data);
   } catch (err) { console.warn('Telegram:', err); }
+  if (sent) track('lead_form');
 
   btn.disabled = false;
   btn.querySelector('span').textContent = 'Отправить заявку';
@@ -975,6 +997,37 @@ document.getElementById('bookingForm').addEventListener('submit', async function
     msg.innerHTML = 'Не получилось отправить заявку. Напишите мне в <a href="https://t.me/victoria_psyy" target="_blank" rel="noopener">Telegram</a> или на <a href="mailto:vikadrokova@gmail.com">vikadrokova@gmail.com</a>.';
   }
 });
+
+/* ─── ЗАЯВКИ: экранирование, источник визита, цели Метрики ─── */
+function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function track(goal) { try { if (window.ym && window.YM_ID) ym(window.YM_ID, 'reachGoal', goal); } catch (e) {} }
+// Первый заход за 30 дней: откуда пришли (реферер, utm) и на какую страницу.
+(function rememberFirstTouch() {
+  try {
+    const KEY = 'vp_first_touch', now = Date.now();
+    const old = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (old && now - old.t < 30 * 864e5) return;
+    const u = new URL(location.href), ref = document.referrer;
+    const refHost = ref ? new URL(ref).hostname.replace(/^www\./, '') : '';
+    const touch = {
+      t: now,
+      ref: refHost && refHost !== location.hostname ? refHost : '',
+      utm: ['utm_source', 'utm_medium', 'utm_campaign'].map(k => u.searchParams.get(k)).filter(Boolean).join(' / '),
+      page: u.pathname
+    };
+    localStorage.setItem(KEY, JSON.stringify(touch));
+  } catch (e) {}
+})();
+function leadSource() {
+  try {
+    const f = JSON.parse(localStorage.getItem('vp_first_touch') || 'null');
+    if (!f) return '';
+    const parts = [f.ref ? 'с ' + f.ref : 'прямой заход', f.utm ? 'utm: ' + f.utm : '', 'вход: ' + f.page];
+    return parts.filter(Boolean).join(', ');
+  } catch (e) { return ''; }
+}
+document.querySelectorAll('a[href^="tel:"]').forEach(a => a.addEventListener('click', () => track('click_phone')));
+document.querySelectorAll('a[href*="t.me/"]').forEach(a => a.addEventListener('click', () => track('click_telegram')));
 
 /* ─── DIALOGS ─── */
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal()));
