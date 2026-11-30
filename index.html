@@ -556,6 +556,7 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
     <a href="#about">Обо мне</a>
     <a href="#prices">Стоимость</a>
     <a href="#format">Формат</a>
+    <a href="/voprosy/">Вопросы</a>
     <a href="#booking">Контакты</a>
   </nav>
   <a href="#booking" class="btn btn-primary">Записаться</a>
@@ -661,7 +662,7 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
       <a href="#booking" class="btn" data-service="couple">Записаться</a>
     </article>
   </div>
-  <p class="price-foot reveal">Перенести или отменить встречу можно не позднее чем за 24 часа.</p>
+  <p class="price-foot reveal">Перенести или отменить встречу можно не позднее чем за 24 часа. Подробнее: <a class="link" href="/individualnaya-konsultaciya/">индивидуальная консультация</a> · <a class="link" href="/konsultaciya-dlya-par/">консультация для пар и семей</a>.</p>
 </section>
 
 <!-- FORMAT -->
@@ -692,7 +693,7 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
   <div class="faq-head reveal">
     <span class="eyebrow">Частые вопросы</span>
     <h2 class="title" id="faq-title">Коротко <em>о&nbsp;главном</em></h2>
-    <p class="lead">Не нашли ответ — напишите в Telegram или оставьте заявку, отвечу лично.</p>
+    <p class="lead">Не нашли ответ — напишите в Telegram или оставьте заявку, отвечу лично. Подробные ответы — в разделе <a class="link" href="/voprosy/">«Вопросы семейному психологу»</a>.</p>
   </div>
   <div class="faq-list reveal">
     <details class="faq-item">
@@ -815,6 +816,7 @@ dialog::backdrop{background:rgba(22,16,10,.45);-webkit-backdrop-filter:blur(6px)
       <nav class="footer-links" aria-label="Нижнее меню">
         <a href="#about">Обо мне</a>
         <a href="#prices">Стоимость</a>
+        <a href="/voprosy/">Вопросы</a>
         <a href="#booking">Запись</a>
         <a href="https://t.me/victoria_psyy" target="_blank" rel="noopener">Telegram</a>
         <a href="tel:+79067277691">+7 906 727-76-91</a>
@@ -980,6 +982,9 @@ document.querySelectorAll('dialog').forEach(d => {
   d.querySelector('[data-close]').addEventListener('click', () => d.close());
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
 });
+/* ссылки /#privacy и /#terms с отдельных страниц открывают нужный документ */
+const DOC_BY_HASH = { '#privacy': 'privacyModal', '#terms': 'termsModal' };
+if (DOC_BY_HASH[location.hash]) document.getElementById(DOC_BY_HASH[location.hash]).showModal();
 </script>
 </body>
 </html>
