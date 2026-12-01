@@ -27,6 +27,7 @@ PATHS=(
   voprosy
   konsultaciya-dlya-par
   individualnaya-konsultaciya
+  semejnyj-psiholog-onlajn
 )
 
 cd "$SITE_DIR"

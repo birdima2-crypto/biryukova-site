@@ -214,6 +214,7 @@ def footer():
         <a href="/">Главная</a>
         <a href="/konsultaciya-dlya-par/">Для пар и семей</a>
         <a href="/individualnaya-konsultaciya/">Индивидуально</a>
+        <a href="/semejnyj-psiholog-onlajn/">Онлайн</a>
         <a href="/voprosy/">Вопросы</a>
         <a href="/#booking">Запись</a>
         <a href="https://t.me/victoria_psyy" target="_blank" rel="noopener">Telegram</a>
@@ -335,14 +336,20 @@ def page_item(item, css_href):
         trail = [("Главная", SITE + "/"), ("Вопросы", SITE + "/voprosy/"), (item["h1"], url)]
     graph = [person_node(), crumbs_node(url, trail)]
     if is_service:
+        fmt = item.get("format_note", "онлайн или очно в Москве")
+        offers = [{"@type": "Offer", "name": o["name"], "price": str(o["price"]), "priceCurrency": "RUB",
+                   "url": url, "description": f"{o['minutes']} минут, {fmt}"}
+                  for o in item["offers"]] if item.get("offers") else \
+                 {"@type": "Offer", "price": str(item["price"]), "priceCurrency": "RUB",
+                  "url": url, "description": f"{item['minutes']} минут, {fmt}"}
         graph.append({
             "@type": "Service", "@id": url + "#service", "name": item["eyebrow"],
             "description": plain(item["description"]), "url": url,
             "serviceType": "Психологическое консультирование",
             "provider": {"@id": PERSON_ID},
-            "areaServed": [{"@type": "City", "name": "Москва"}, {"@type": "Country", "name": "Россия"}],
-            "offers": {"@type": "Offer", "price": str(item["price"]), "priceCurrency": "RUB",
-                       "url": url, "description": f"{item['minutes']} минут, онлайн или очно в Москве"},
+            "areaServed": item.get("area_served",
+                                   [{"@type": "City", "name": "Москва"}, {"@type": "Country", "name": "Россия"}]),
+            "offers": offers,
         })
         graph.append({"@type": "WebPage", "@id": url, "url": url, "name": item["title"],
                       "inLanguage": "ru", "isPartOf": {"@id": WEBSITE_ID},
@@ -367,7 +374,7 @@ def page_item(item, css_href):
   <span class="eyebrow">{esc(eyebrow)}</span>
   <h1 class="article-title">{inline(item['h1'])}</h1>
   <p class="article-lead">{inline(item['lead'])}</p>
-  <p class="byline">Виктория Бирюкова, психолог-консультант, семейный психолог · {C.PUBLISHED_HUMAN}</p>
+  <p class="byline">Виктория Бирюкова, психолог-консультант, семейный психолог · {item.get('published_human', C.PUBLISHED_HUMAN)}</p>
 {render_sections(item['sections'])}{safety}{cta()}{render_faq(item.get('faq'))}{render_related(item.get('related', []))}
 </article>
 </main>"""
@@ -391,8 +398,12 @@ def page_index(css_href):
     lis = "\n".join(
         f'    <li><a href="{path_of(x)}"><span>{esc(x["h1"])}<small>{esc(plain(x["description"]))}</small></span>'
         f'<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for x in items)
+    def svc_note(x):
+        if x.get("listing"):
+            return esc(typo(x["listing"]))
+        return f'{x["minutes"]}&nbsp;минут, {x["price"]//1000}&nbsp;000&nbsp;₽ · онлайн или очно в Москве'
     svc = "\n".join(
-        f'    <li><a href="{path_of(x)}"><span>{esc(x["eyebrow"])}<small>{x["minutes"]}&nbsp;минут, {x["price"]//1000}&nbsp;000&nbsp;₽ · онлайн или очно в Москве</small></span>'
+        f'    <li><a href="{path_of(x)}"><span>{esc(x["eyebrow"])}<small>{svc_note(x)}</small></span>'
         f'<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>' for x in C.SERVICES)
     body = f"""
 <main id="main" class="page">
@@ -435,11 +446,12 @@ def build_css():
 
 
 def build_sitemap():
-    urls = [(SITE + "/", "1.0")]
-    urls += [(url_of(x), "0.9") for x in C.SERVICES]
-    urls += [(SITE + "/voprosy/", "0.7")]
-    urls += [(url_of(x), "0.7") for x in C.ANSWERS]
-    rows = "\n".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{C.PUBLISHED}</lastmod>\n  </url>" for u, _ in urls)
+    latest = max([C.PUBLISHED] + [x.get("published", C.PUBLISHED) for x in C.SERVICES + C.ANSWERS])
+    urls = [(SITE + "/", latest)]
+    urls += [(url_of(x), x.get("published", C.PUBLISHED)) for x in C.SERVICES]
+    urls += [(SITE + "/voprosy/", latest)]
+    urls += [(url_of(x), x.get("published", C.PUBLISHED)) for x in C.ANSWERS]
+    rows = "\n".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n')
     return len(urls)
 
